@@ -249,6 +249,65 @@
         }
         .api-divider{height:1px;background:#1a1a1a;margin:.75rem 0}
 
+        /* ── Integrations ── */
+        .integrations-section{margin-bottom:2.5rem}
+        .integrations-section:last-child{margin-bottom:0}
+        .section-header{
+            font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;
+            color:#f59e0b;margin-bottom:1.25rem;
+            display:flex;align-items:center;gap:1rem;
+        }
+        .section-header::after{
+            content:'';flex:1;height:1px;background:#1a1a1a;
+        }
+        .cred-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+            gap:1rem;
+        }
+        .cred-card{
+            background:#111;border:1px solid #1a1a1a;
+            border-radius:12px;padding:1.25rem 1.5rem;
+            display:flex;align-items:center;gap:1.25rem;
+            transition:border-color .25s,transform .25s,box-shadow .25s;
+        }
+        .cred-card:hover{
+            border-color:#252525;
+            transform:translateY(-2px);
+            box-shadow:0 8px 32px rgba(0,0,0,.4);
+        }
+        .cred-icon{
+            font-size:1.5rem;width:48px;height:48px;
+            display:flex;align-items:center;justify-content:center;
+            border-radius:10px;background:#161616;flex-shrink:0;
+        }
+        .cred-info{flex:1;min-width:0}
+        .cred-name{font-size:.9rem;color:#fff;font-weight:500}
+        .cred-category{font-size:.7rem;color:#555;margin-top:.1rem;text-transform:uppercase;letter-spacing:.06em}
+        .cred-detail{font-size:.75rem;color:#666;margin-top:.35rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .cred-badge{
+            font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;
+            padding:.2rem .6rem;border-radius:20px;font-weight:600;white-space:nowrap;flex-shrink:0;
+        }
+        .cred-badge.live{background:#22c55e18;color:#22c55e;border:1px solid #22c55e30}
+        .cred-badge.pending{background:#f59e0b18;color:#f59e0b;border:1px solid #f59e0b30}
+        .skills-subtitle{font-size:.8rem;color:#555;margin-bottom:1.5rem;line-height:1.5}
+        .skill-group{margin-bottom:1.25rem}
+        .skill-group:last-child{margin-bottom:0}
+        .skill-group-label{
+            font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;
+            color:#444;margin-bottom:.4rem;
+        }
+        .skill-pills{display:flex;flex-wrap:wrap;gap:.4rem}
+        .skill-pill{
+            background:#0f0f0f;border:1px solid #1e1e1e;
+            color:#777;font-size:.75rem;
+            padding:.35rem .75rem;border-radius:8px;
+            transition:color .2s,border-color .2s;
+            white-space:nowrap;
+        }
+        .skill-pill:hover{color:#f59e0b;border-color:#f59e0b40}
+
         /* ── Footer ── */
         .dash-footer{
             max-width:1200px;margin:0 auto;
@@ -305,8 +364,8 @@
         <button class="tab-btn" data-tab="infra" role="tab" aria-selected="false">
             Infrastructure<span class="tab-count">7</span>
         </button>
-        <button class="tab-btn" data-tab="apis" role="tab" aria-selected="false">
-            APIs &amp; Keys<span class="tab-count">9</span>
+        <button class="tab-btn" data-tab="integrations" role="tab" aria-selected="false">
+            Integrations<span class="tab-count">8</span>
         </button>
     </div>
 
@@ -322,8 +381,8 @@
         <!-- Infrastructure Panel -->
         <div class="panel" id="panel-infra"></div>
 
-        <!-- APIs Panel -->
-        <div class="panel" id="panel-apis"></div>
+        <!-- Integrations Panel -->
+        <div class="panel" id="panel-integrations"></div>
 
     </div>
 
@@ -363,77 +422,50 @@
             { name:"Cloudflare", type:"DNS / CDN", status:"green", label:"Operational", icon:"\u{2601}\uFE0F" }
         ];
 
-        const apis = [
-            {
-                icon:"🐙", name:"GitHub", category:"Version Control", badge:"connected",
-                keys:[
-                    { label:"Username", val:"benabraham-ai" },
-                    { label:"Token", val:"ghp_v11sFo3qH••••••••••••••••" }
-                ]
-            },
-            {
-                icon:"☁️", name:"Cloudflare", category:"DNS / CDN / Pages", badge:"live",
-                keys:[
-                    { label:"Account ID", val:"8a6eebf8b881430f0b335edd687cd95a" },
-                    { label:"DNS Token", val:"2KzA_RYpWXpT-UnLjP9A8J••••••••" },
-                    { label:"Pages Token", val:"rx4l-ROsFaa8CFlXvtAEFf••••••••" },
-                    { label:"Tunnel ID", val:"05d5ab5b-ac68-4d1c-aba9-28••••••" }
-                ]
-            },
-            {
-                icon:"💳", name:"Stripe", category:"Payments", badge:"live",
-                keys:[
-                    { label:"Account", val:"gfmontoto@gmail.com" },
-                    { label:"Secret Key", val:"sk_live_QEIMllb1zWQR••••••••" }
-                ]
-            },
-            {
-                icon:"📞", name:"Twilio", category:"SMS / Phone", badge:"pending",
-                keys:[
-                    { label:"Account SID", val:"ACf44908604e84a6b02f917b••••••••" },
-                    { label:"Auth Token", val:"8360fdbb7163300bedeff0••••••••" },
-                    { label:"Phone", val:"+1 (786) 755-3940" },
-                    { label:"Msg SVC SID", val:"MG60e54dd1e92b289b3ba5••••••••" }
-                ]
-            },
-            {
-                icon:"🔒", name:"Privacy.com", category:"Virtual Cards", badge:"live",
-                keys:[
-                    { label:"API Key", val:"f6d17ab8-9c52-4ce6-a265-45••••••••" },
-                    { label:"Ben Ops Card", val:"5563 1016 6759 4026" },
-                    { label:"Limit", val:"$500 / month" }
-                ]
-            },
-            {
-                icon:"📧", name:"Zoho Mail", category:"Email", badge:"live",
-                keys:[
-                    { label:"Mailbox", val:"me@benabraham.ai" },
-                    { label:"Account ID", val:"3627236000000008002" },
-                    { label:"API Client", val:"1000.0RKSLZPXJDAL5GKU8U38Y••••••••" }
-                ]
-            },
-            {
-                icon:"🤖", name:"OpenClaw", category:"AI Runtime", badge:"live",
-                keys:[
-                    { label:"Host", val:"NG Mac mini (arm64)" },
-                    { label:"Model", val:"claude-sonnet-4-6" },
-                    { label:"Skills", val:"60+ installed" }
-                ]
-            },
-            {
-                icon:"🏦", name:"Mount Control LLC", category:"Legal Entity", badge:"live",
-                keys:[
-                    { label:"EIN", val:"99-0964300" },
-                    { label:"Address", val:"405 N Ocean Blvd, Pompano Beach FL" }
-                ]
-            },
-            {
-                icon:"📱", name:"Twilio SMS Webhook", category:"Inbound SMS", badge:"connected",
-                keys:[
-                    { label:"Endpoint", val:"https://sms.benabraham.ai" },
-                    { label:"Tunnel", val:"Cloudflare Tunnel → OpenClaw" }
-                ]
-            }
+        const credentials = [
+            { icon:"\uD83D\uDC19", name:"GitHub", category:"Version Control", status:"live", detail:"benabraham-ai \u2022 Full access" },
+            { icon:"\u2601\uFE0F", name:"Cloudflare", category:"DNS / CDN / Pages", status:"live", detail:"benabraham.ai \u2022 Proxied + Tunnel" },
+            { icon:"\uD83D\uDCB3", name:"Stripe", category:"Payments", status:"live", detail:"Mount Control LLC \u2022 Live mode" },
+            { icon:"\uD83D\uDCDE", name:"Twilio", category:"SMS / Voice", status:"pending", detail:"+1 (786) 755-3940 \u2022 A2P under review" },
+            { icon:"\uD83D\uDD12", name:"Privacy.com", category:"Virtual Cards", status:"live", detail:"Ben Ops Card \u2022 $500/mo limit" },
+            { icon:"\uD83D\uDCE7", name:"Zoho Mail", category:"Email", status:"live", detail:"me@benabraham.ai \u2022 IMAP + SMTP" },
+            { icon:"\uD83E\uDD16", name:"OpenClaw", category:"AI Runtime", status:"live", detail:"Mac mini \u2022 claude-sonnet-4-6" },
+            { icon:"\uD83D\uDCF1", name:"SMS Webhook", category:"Inbound SMS", status:"live", detail:"sms.benabraham.ai \u2192 OpenClaw" }
+        ];
+
+        const skillGroups = [
+            { label:"AI & Research", skills:[
+                {i:"\uD83D\uDD0D",n:"Brave Search"},{i:"\uD83C\uDF10",n:"Multi Search Engine"},{i:"\uD83D\uDCFA",n:"YouTube Watcher"},{i:"\uD83D\uDD77\uFE0F",n:"Web Scraper"},
+                {i:"\uD83C\uDF0D",n:"Tavily Search"},{i:"\uD83D\uDCCA",n:"Stock Market Pro"},{i:"\uD83D\uDCB0",n:"Crypto Market Data"},{i:"\uD83D\uDCC8",n:"Stock Analysis"}
+            ]},
+            { label:"Content & Writing", skills:[
+                {i:"\u270D\uFE0F",n:"AI Humanizer"},{i:"\uD83D\uDCDD",n:"Content Writer"},{i:"\uD83D\uDCF0",n:"Press Release"},{i:"\uD83C\uDFAF",n:"Marketing Mode"},
+                {i:"\uD83C\uDFD7\uFE0F",n:"Landing Page Gen"},{i:"\uD83D\uDCC4",n:"Business Plan"},{i:"\uD83E\uDDFE",n:"Invoice Generator"},{i:"\uD83C\uDFA8",n:"SuperDesign"}
+            ]},
+            { label:"Social & Outreach", skills:[
+                {i:"\uD83D\uDC26",n:"X/Twitter"},{i:"\uD83D\uDCBC",n:"LinkedIn"},{i:"\uD83D\uDC7D",n:"Reddit"},{i:"\uD83D\uDCF2",n:"WhatsApp Business"},
+                {i:"\uD83D\uDCE3",n:"Social Media Agent"},{i:"\uD83D\uDCE7",n:"Email Outreach"}
+            ]},
+            { label:"CRM & Sales", skills:[
+                {i:"\uD83E\uDD1D",n:"HubSpot"},{i:"\uD83D\uDCCB",n:"Airtable"},{i:"\uD83D\uDDC2\uFE0F",n:"Notion"},{i:"\uD83D\uDCCA",n:"Google Sheets"},
+                {i:"\uD83D\uDDC3\uFE0F",n:"CRM"},{i:"\uD83D\uDCC5",n:"Calendly"},{i:"\uD83D\uDED2",n:"Shopify"},{i:"\uD83D\uDCB3",n:"Stripe Manager"}
+            ]},
+            { label:"SEO & Growth", skills:[
+                {i:"\uD83D\uDD0E",n:"SEO Suite"},{i:"\uD83D\uDD75\uFE0F",n:"Competitor Analysis"},{i:"\uD83D\uDD17",n:"Lead Generation"},{i:"\uD83D\uDCCA",n:"Market Research"},
+                {i:"\uD83C\uDF31",n:"Funnel Builder"},{i:"\uD83E\uDD1D",n:"Affiliate Marketing"}
+            ]},
+            { label:"Automation & Dev", skills:[
+                {i:"\u26A1",n:"Zapier"},{i:"\uD83D\uDD04",n:"n8n Workflows"},{i:"\uD83D\uDC33",n:"Docker"},{i:"\uD83D\uDD27",n:"Nginx"},
+                {i:"\uD83D\uDD11",n:"SSH Essentials"},{i:"\uD83D\uDC19",n:"Git Essentials"},{i:"\uD83C\uDFAD",n:"Playwright"},{i:"\uD83C\uDF10",n:"Agent Browser"},
+                {i:"\uD83D\uDDA5\uFE0F",n:"Desktop Control"},{i:"\uD83D\uDD0D",n:"Browser Use"}
+            ]},
+            { label:"Real Estate & Finance", skills:[
+                {i:"\uD83C\uDFE0",n:"Real Estate"},{i:"\uD83C\uDF0E",n:"LATAM Scanner"},{i:"\uD83D\uDCB0",n:"AI Consultancy Prospector"}
+            ]},
+            { label:"Productivity", skills:[
+                {i:"\uD83D\uDCD3",n:"Apple Notes"},{i:"\u23F0",n:"Apple Reminders"},{i:"\uD83D\uDDFA\uFE0F",n:"API Gateway"},{i:"\uD83D\uDCCB",n:"Board Report Gen"},
+                {i:"\uD83D\uDD04",n:"Auto Updater"},{i:"\uD83D\uDD12",n:"Skill Vetter"},{i:"\uD83D\uDEE1\uFE0F",n:"MoltGuard"}
+            ]}
         ];
 
         // ── Render ──
@@ -502,38 +534,42 @@
             });
         });
 
-        function renderApis() {
-            const el = document.getElementById('panel-apis');
-            el.innerHTML = '<div class="api-grid">' + apis.map(a => `
-                <div class="api-card">
-                    <div class="api-top">
-                        <div class="api-service">
-                            <div class="api-icon">${a.icon}</div>
-                            <div>
-                                <div class="api-name">${a.name}</div>
-                                <div class="api-category">${a.category}</div>
+        function renderIntegrations() {
+            const el = document.getElementById('panel-integrations');
+            const credsHtml = `
+                <div class="integrations-section">
+                    <div class="section-header">Active Credentials</div>
+                    <div class="cred-grid">${credentials.map(c => `
+                        <div class="cred-card">
+                            <div class="cred-icon">${c.icon}</div>
+                            <div class="cred-info">
+                                <div class="cred-name">${c.name}</div>
+                                <div class="cred-category">${c.category}</div>
+                                <div class="cred-detail">${c.detail}</div>
                             </div>
+                            <span class="cred-badge ${c.status}">${c.status === 'live' ? 'Live' : 'Pending'}</span>
                         </div>
-                        <span class="api-badge ${a.badge}">${a.badge === 'live' ? 'Live' : a.badge === 'pending' ? 'Pending' : 'Connected'}</span>
-                    </div>
-                    <div class="api-divider"></div>
-                    <div class="api-keys">
-                        ${a.keys.map(k => `
-                            <div class="api-key-row">
-                                <span class="api-key-label">${k.label}</span>
-                                <span class="api-key-val" title="${k.val}">${k.val}</span>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `).join('') + '</div>';
+                    `).join('')}</div>
+                </div>`;
+            const skillsHtml = `
+                <div class="integrations-section">
+                    <div class="section-header">Installed Skills \u2014 60+ Ready to Deploy</div>
+                    <div class="skills-subtitle">These skills give the agent team access to external tools and platforms. Connect credentials to activate.</div>
+                    ${skillGroups.map(g => `
+                        <div class="skill-group">
+                            <div class="skill-group-label">${g.label}</div>
+                            <div class="skill-pills">${g.skills.map(s => `<span class="skill-pill">${s.i} ${s.n}</span>`).join('')}</div>
+                        </div>
+                    `).join('')}
+                </div>`;
+            el.innerHTML = credsHtml + skillsHtml;
         }
 
         // ── Init ──
         renderAgents();
         renderProjects();
         renderInfra();
-        renderApis();
+        renderIntegrations();
     </script>
 </body>
 </html>
