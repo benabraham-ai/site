@@ -217,6 +217,38 @@
         .infra-status-badge.green{background:#22c55e18;color:#22c55e;border:1px solid #22c55e30}
         .infra-status-badge.yellow{background:#f59e0b18;color:#f59e0b;border:1px solid #f59e0b30}
 
+        /* ── API Cards ── */
+        .api-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+            gap:1rem;
+        }
+        .api-card{
+            background:#111;border:1px solid #1a1a1a;
+            border-radius:12px;padding:1.5rem;
+            transition:border-color .25s,transform .25s,box-shadow .25s;
+        }
+        .api-card:hover{border-color:#252525;transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+        .api-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+        .api-service{display:flex;align-items:center;gap:.75rem}
+        .api-icon{font-size:1.4rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#161616;flex-shrink:0}
+        .api-name{font-size:.95rem;color:#fff;font-weight:500}
+        .api-category{font-size:.7rem;color:#555;margin-top:.1rem;text-transform:uppercase;letter-spacing:.06em}
+        .api-badge{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;padding:.2rem .6rem;border-radius:20px;font-weight:600;white-space:nowrap}
+        .api-badge.live{background:#22c55e18;color:#22c55e;border:1px solid #22c55e30}
+        .api-badge.pending{background:#f59e0b18;color:#f59e0b;border:1px solid #f59e0b30}
+        .api-badge.connected{background:#3b82f618;color:#3b82f6;border:1px solid #3b82f630}
+        .api-keys{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
+        .api-key-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+        .api-key-label{font-size:.72rem;color:#555;flex-shrink:0;min-width:80px}
+        .api-key-val{
+            font-family:'SF Mono','Fira Mono',monospace;
+            font-size:.72rem;color:#888;background:#0d0d0d;
+            border:1px solid #1e1e1e;padding:.2rem .6rem;border-radius:5px;
+            flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+        }
+        .api-divider{height:1px;background:#1a1a1a;margin:.75rem 0}
+
         /* ── Footer ── */
         .dash-footer{
             max-width:1200px;margin:0 auto;
@@ -273,6 +305,9 @@
         <button class="tab-btn" data-tab="infra" role="tab" aria-selected="false">
             Infrastructure<span class="tab-count">7</span>
         </button>
+        <button class="tab-btn" data-tab="apis" role="tab" aria-selected="false">
+            APIs &amp; Keys<span class="tab-count">9</span>
+        </button>
     </div>
 
     <!-- Tab Content -->
@@ -286,6 +321,9 @@
 
         <!-- Infrastructure Panel -->
         <div class="panel" id="panel-infra"></div>
+
+        <!-- APIs Panel -->
+        <div class="panel" id="panel-apis"></div>
 
     </div>
 
@@ -323,6 +361,79 @@
             { name:"Privacy.com", type:"Virtual Card", status:"green", label:"Operational", icon:"\u{1F512}" },
             { name:"OpenClaw", type:"AI Runtime", status:"green", label:"Operational", icon:"\u{1F916}" },
             { name:"Cloudflare", type:"DNS / CDN", status:"green", label:"Operational", icon:"\u{2601}\uFE0F" }
+        ];
+
+        const apis = [
+            {
+                icon:"🐙", name:"GitHub", category:"Version Control", badge:"connected",
+                keys:[
+                    { label:"Username", val:"benabraham-ai" },
+                    { label:"Token", val:"ghp_v11sFo3qH••••••••••••••••" }
+                ]
+            },
+            {
+                icon:"☁️", name:"Cloudflare", category:"DNS / CDN / Pages", badge:"live",
+                keys:[
+                    { label:"Account ID", val:"8a6eebf8b881430f0b335edd687cd95a" },
+                    { label:"DNS Token", val:"2KzA_RYpWXpT-UnLjP9A8J••••••••" },
+                    { label:"Pages Token", val:"rx4l-ROsFaa8CFlXvtAEFf••••••••" },
+                    { label:"Tunnel ID", val:"05d5ab5b-ac68-4d1c-aba9-28••••••" }
+                ]
+            },
+            {
+                icon:"💳", name:"Stripe", category:"Payments", badge:"live",
+                keys:[
+                    { label:"Account", val:"gfmontoto@gmail.com" },
+                    { label:"Secret Key", val:"sk_live_QEIMllb1zWQR••••••••" }
+                ]
+            },
+            {
+                icon:"📞", name:"Twilio", category:"SMS / Phone", badge:"pending",
+                keys:[
+                    { label:"Account SID", val:"ACf44908604e84a6b02f917b••••••••" },
+                    { label:"Auth Token", val:"8360fdbb7163300bedeff0••••••••" },
+                    { label:"Phone", val:"+1 (786) 755-3940" },
+                    { label:"Msg SVC SID", val:"MG60e54dd1e92b289b3ba5••••••••" }
+                ]
+            },
+            {
+                icon:"🔒", name:"Privacy.com", category:"Virtual Cards", badge:"live",
+                keys:[
+                    { label:"API Key", val:"f6d17ab8-9c52-4ce6-a265-45••••••••" },
+                    { label:"Ben Ops Card", val:"5563 1016 6759 4026" },
+                    { label:"Limit", val:"$500 / month" }
+                ]
+            },
+            {
+                icon:"📧", name:"Zoho Mail", category:"Email", badge:"live",
+                keys:[
+                    { label:"Mailbox", val:"me@benabraham.ai" },
+                    { label:"Account ID", val:"3627236000000008002" },
+                    { label:"API Client", val:"1000.0RKSLZPXJDAL5GKU8U38Y••••••••" }
+                ]
+            },
+            {
+                icon:"🤖", name:"OpenClaw", category:"AI Runtime", badge:"live",
+                keys:[
+                    { label:"Host", val:"NG Mac mini (arm64)" },
+                    { label:"Model", val:"claude-sonnet-4-6" },
+                    { label:"Skills", val:"60+ installed" }
+                ]
+            },
+            {
+                icon:"🏦", name:"Mount Control LLC", category:"Legal Entity", badge:"live",
+                keys:[
+                    { label:"EIN", val:"99-0964300" },
+                    { label:"Address", val:"405 N Ocean Blvd, Pompano Beach FL" }
+                ]
+            },
+            {
+                icon:"📱", name:"Twilio SMS Webhook", category:"Inbound SMS", badge:"connected",
+                keys:[
+                    { label:"Endpoint", val:"https://sms.benabraham.ai" },
+                    { label:"Tunnel", val:"Cloudflare Tunnel → OpenClaw" }
+                ]
+            }
         ];
 
         // ── Render ──
@@ -391,10 +502,38 @@
             });
         });
 
+        function renderApis() {
+            const el = document.getElementById('panel-apis');
+            el.innerHTML = '<div class="api-grid">' + apis.map(a => `
+                <div class="api-card">
+                    <div class="api-top">
+                        <div class="api-service">
+                            <div class="api-icon">${a.icon}</div>
+                            <div>
+                                <div class="api-name">${a.name}</div>
+                                <div class="api-category">${a.category}</div>
+                            </div>
+                        </div>
+                        <span class="api-badge ${a.badge}">${a.badge === 'live' ? 'Live' : a.badge === 'pending' ? 'Pending' : 'Connected'}</span>
+                    </div>
+                    <div class="api-divider"></div>
+                    <div class="api-keys">
+                        ${a.keys.map(k => `
+                            <div class="api-key-row">
+                                <span class="api-key-label">${k.label}</span>
+                                <span class="api-key-val" title="${k.val}">${k.val}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('') + '</div>';
+        }
+
         // ── Init ──
         renderAgents();
         renderProjects();
         renderInfra();
+        renderApis();
     </script>
 </body>
 </html>
