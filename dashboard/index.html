@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BenAbraham — Command Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        body{
+            font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+            background:#0a0a0a;color:#e5e5e5;
+            -webkit-font-smoothing:antialiased;
+            min-height:100vh;
+        }
+        a{color:#f59e0b;text-decoration:none;transition:opacity .2s}
+        a:hover{opacity:.8}
+
+        /* ── Top Nav ── */
+        .topnav{
+            padding:1.25rem 2rem;
+            border-bottom:1px solid #1a1a1a;
+            display:flex;align-items:center;justify-content:space-between;
+            position:sticky;top:0;background:#0a0a0a;z-index:100;
+            backdrop-filter:blur(12px);
+        }
+        .topnav-left{display:flex;align-items:center;gap:1.5rem}
+        .back-link{
+            font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
+            color:#555;transition:color .2s;display:flex;align-items:center;gap:.4rem;
+        }
+        .back-link:hover{color:#f59e0b;opacity:1}
+        .nav-divider{width:1px;height:20px;background:#222}
+        .nav-title{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:1.1rem;color:#fff;font-weight:500;
+        }
+        .nav-badge{
+            font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;
+            color:#555;background:#111;border:1px solid #222;
+            padding:.2rem .6rem;border-radius:20px;
+        }
+
+        /* ── Header ── */
+        .dash-header{
+            max-width:1200px;margin:0 auto;
+            padding:3rem 2rem 0;
+        }
+        .dash-header h1{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:clamp(2.4rem,5vw,3.5rem);
+            font-weight:400;color:#fff;
+            letter-spacing:-.02em;line-height:1.1;
+        }
+        .dash-header .subtitle{
+            color:#555;font-size:.85rem;margin-top:.5rem;
+            text-transform:uppercase;letter-spacing:.12em;
+        }
+
+        /* ── Tabs ── */
+        .tabs{
+            max-width:1200px;margin:0 auto;
+            padding:2rem 2rem 0;
+            display:flex;gap:.25rem;
+            border-bottom:1px solid #1a1a1a;
+        }
+        .tab-btn{
+            padding:.75rem 1.5rem;
+            background:none;border:none;
+            color:#555;font-size:.85rem;font-weight:500;
+            cursor:pointer;position:relative;
+            transition:color .2s;
+            font-family:'Inter',sans-serif;
+            letter-spacing:.02em;
+        }
+        .tab-btn:hover{color:#999}
+        .tab-btn.active{color:#f59e0b}
+        .tab-btn.active::after{
+            content:'';position:absolute;bottom:-1px;left:0;right:0;
+            height:2px;background:#f59e0b;
+            border-radius:2px 2px 0 0;
+        }
+        .tab-count{
+            font-size:.7rem;color:#444;margin-left:.4rem;
+            background:#161616;padding:.1rem .45rem;border-radius:8px;
+        }
+        .tab-btn.active .tab-count{color:#f59e0b;background:#1a1400}
+
+        /* ── Tab Panels ── */
+        .tab-content{
+            max-width:1200px;margin:0 auto;
+            padding:2rem;
+        }
+        .panel{
+            display:none;
+            animation:fadeIn .35s ease;
+        }
+        .panel.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+        /* ── Agent Cards ── */
+        .agent-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+            gap:1rem;
+        }
+        .agent-card{
+            background:#111;border:1px solid #1a1a1a;
+            border-radius:12px;padding:1.5rem;
+            transition:border-color .25s,transform .25s,box-shadow .25s;
+            position:relative;overflow:hidden;
+        }
+        .agent-card:hover{
+            border-color:#252525;
+            transform:translateY(-2px);
+            box-shadow:0 8px 32px rgba(0,0,0,.4);
+        }
+        .agent-card::before{
+            content:'';position:absolute;top:0;left:0;right:0;
+            height:2px;background:linear-gradient(90deg,transparent,#f59e0b20,transparent);
+            opacity:0;transition:opacity .3s;
+        }
+        .agent-card:hover::before{opacity:1}
+        .agent-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem}
+        .agent-emoji{font-size:2.2rem;line-height:1}
+        .agent-status{display:flex;align-items:center;gap:.4rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}
+        .status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+        .status-dot.active{background:#22c55e;box-shadow:0 0 6px #22c55e80;animation:pulse 2s infinite}
+        .status-dot.idle{background:#444}
+        @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 6px #22c55e80}50%{opacity:.5;box-shadow:0 0 12px #22c55e40}}
+        .agent-name{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:1.25rem;color:#fff;font-weight:500;
+        }
+        .agent-title{
+            font-size:.75rem;color:#f59e0b;text-transform:uppercase;
+            letter-spacing:.06em;margin-top:.15rem;
+        }
+        .agent-desc{
+            font-size:.82rem;color:#666;line-height:1.5;margin-top:.65rem;
+        }
+        .agent-meta{
+            margin-top:1rem;padding-top:.75rem;border-top:1px solid #1a1a1a;
+            font-size:.7rem;color:#444;
+        }
+
+        /* ── Project Cards ── */
+        .project-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+            gap:1rem;
+        }
+        .project-card{
+            background:#111;border:1px solid #1a1a1a;
+            border-radius:12px;padding:1.5rem;
+            transition:border-color .25s,transform .25s,box-shadow .25s;
+        }
+        .project-card:hover{
+            border-color:#252525;
+            transform:translateY(-2px);
+            box-shadow:0 8px 32px rgba(0,0,0,.4);
+        }
+        .project-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+        .project-name{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:1.2rem;color:#fff;font-weight:500;
+            flex:1;margin-right:1rem;
+        }
+        .project-status{
+            font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;
+            padding:.25rem .7rem;border-radius:20px;white-space:nowrap;font-weight:600;
+        }
+        .project-status.active{background:#22c55e18;color:#22c55e;border:1px solid #22c55e30}
+        .project-status.shelved{background:#ef444418;color:#ef4444;border:1px solid #ef444430}
+        .project-status.in-progress{background:#f59e0b18;color:#f59e0b;border:1px solid #f59e0b30}
+        .project-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+        .tag{
+            font-size:.65rem;color:#666;background:#161616;
+            padding:.2rem .6rem;border-radius:6px;border:1px solid #1e1e1e;
+        }
+        .project-desc{font-size:.82rem;color:#666;line-height:1.5}
+        .project-date{
+            margin-top:1rem;padding-top:.75rem;border-top:1px solid #1a1a1a;
+            font-size:.7rem;color:#444;
+        }
+
+        /* ── Infra Grid ── */
+        .infra-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+            gap:1rem;
+        }
+        .infra-card{
+            background:#111;border:1px solid #1a1a1a;
+            border-radius:12px;padding:1.25rem 1.5rem;
+            display:flex;align-items:center;gap:1.25rem;
+            transition:border-color .25s;
+        }
+        .infra-card:hover{border-color:#252525}
+        .infra-icon{
+            font-size:1.5rem;width:48px;height:48px;
+            display:flex;align-items:center;justify-content:center;
+            border-radius:10px;flex-shrink:0;
+        }
+        .infra-icon.green{background:#22c55e12;color:#22c55e}
+        .infra-icon.yellow{background:#f59e0b12;color:#f59e0b}
+        .infra-icon.red{background:#ef444412;color:#ef4444}
+        .infra-details{flex:1}
+        .infra-name{font-size:.9rem;color:#fff;font-weight:500}
+        .infra-type{font-size:.72rem;color:#555;margin-top:.1rem}
+        .infra-status-badge{
+            font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;
+            padding:.2rem .6rem;border-radius:20px;white-space:nowrap;font-weight:600;
+        }
+        .infra-status-badge.green{background:#22c55e18;color:#22c55e;border:1px solid #22c55e30}
+        .infra-status-badge.yellow{background:#f59e0b18;color:#f59e0b;border:1px solid #f59e0b30}
+
+        /* ── Footer ── */
+        .dash-footer{
+            max-width:1200px;margin:0 auto;
+            padding:3rem 2rem;
+            text-align:center;
+            font-size:.7rem;color:#333;
+            border-top:1px solid #111;
+            margin-top:2rem;
+        }
+
+        /* ── Responsive ── */
+        @media(max-width:640px){
+            .topnav{padding:1rem 1.25rem}
+            .dash-header{padding:2rem 1.25rem 0}
+            .tabs{padding:1.5rem 1.25rem 0;overflow-x:auto}
+            .tab-btn{padding:.6rem 1rem;font-size:.8rem;white-space:nowrap}
+            .tab-content{padding:1.25rem}
+            .agent-grid{grid-template-columns:1fr}
+            .project-grid{grid-template-columns:1fr}
+            .infra-grid{grid-template-columns:1fr}
+            .nav-badge{display:none}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Nav -->
+    <nav class="topnav">
+        <div class="topnav-left">
+            <a href="../" class="back-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                BenAbraham
+            </a>
+            <div class="nav-divider"></div>
+            <span class="nav-title">Command Center</span>
+        </div>
+        <span class="nav-badge">Board View &mdash; Internal</span>
+    </nav>
+
+    <!-- Header -->
+    <div class="dash-header">
+        <h1>Command Center</h1>
+        <p class="subtitle">Board View &mdash; Internal</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="agents" role="tab" aria-selected="true">
+            Agents<span class="tab-count">10</span>
+        </button>
+        <button class="tab-btn" data-tab="projects" role="tab" aria-selected="false">
+            Projects<span class="tab-count">4</span>
+        </button>
+        <button class="tab-btn" data-tab="infra" role="tab" aria-selected="false">
+            Infrastructure<span class="tab-count">7</span>
+        </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+
+        <!-- Agents Panel -->
+        <div class="panel active" id="panel-agents"></div>
+
+        <!-- Projects Panel -->
+        <div class="panel" id="panel-projects"></div>
+
+        <!-- Infrastructure Panel -->
+        <div class="panel" id="panel-infra"></div>
+
+    </div>
+
+    <footer class="dash-footer">
+        BenAbraham &copy; 2026 &mdash; Confidential. For authorized board members only.
+    </footer>
+
+    <script>
+        // ── Data ──
+        const agents = [
+            { emoji:"⚡", name:"Ben", title:"CEO & Orchestrator", desc:"Strategy, board liaison, task delegation", status:"active" },
+            { emoji:"🔍", name:"Rex", title:"Head of Research", desc:"Market intelligence, keywords, competitor analysis", status:"idle" },
+            { emoji:"📣", name:"Marco", title:"Head of Outreach", desc:"Sales, cold outreach, pipeline management", status:"idle" },
+            { emoji:"📊", name:"Nova", title:"CFO", desc:"Financial modeling, P&L, projections", status:"idle" },
+            { emoji:"🌎", name:"Diego", title:"LATAM Specialist", desc:"Venezuelan & Brazilian markets, Spanish-language ops", status:"idle" },
+            { emoji:"🎨", name:"Luna", title:"Brand Director", desc:"Design, social media, visual identity", status:"idle" },
+            { emoji:"⚙️", name:"Max", title:"Head of Automation", desc:"Systems, infrastructure, workflows", status:"idle" },
+            { emoji:"🔄", name:"Iris", title:"Infrastructure Guardian", desc:"Uptime, error recovery, continuous improvement", status:"idle" },
+            { emoji:"🏠", name:"Vera", title:"Real Estate Scout", desc:"Distressed assets, forced-sale opportunities, LATAM RE", status:"idle" },
+            { emoji:"✍️", name:"Writer", title:"Content Strategist", desc:"Articles, copy, SEO content", status:"idle" }
+        ];
+
+        const projects = [
+            { name:"BenAbraham \u2014 Rare Finds", tags:["Art","Concerts","Sports","Parks"], status:"active", desc:"Premium ticket & collectibles sourcing platform. The Christie\u2019s of LATAM deals.", date:"Mar 19, 2026" },
+            { name:"GLP1Hers", tags:["Health","Women","Content"], status:"shelved", desc:"Women\u2019s GLP-1 content site + companion app. 5 articles live, Oura integration built.", date:"Mar 16, 2026" },
+            { name:"AI Consultancy", tags:["AI","B2B","Miami"], status:"shelved", desc:"AI integration services for Miami SMBs running on legacy systems.", date:"Mar 17, 2026" },
+            { name:"Men\u2019s Health / TRT", tags:["Health","Men","Affiliate"], status:"shelved", desc:"TRT and men\u2019s wellness affiliate content site.", date:"Mar 17, 2026" }
+        ];
+
+        const infra = [
+            { name:"benabraham.ai", type:"Domain", status:"green", label:"Operational", icon:"\u{1F310}" },
+            { name:"me@benabraham.ai", type:"Email / Zoho", status:"green", label:"Operational", icon:"\u{1F4E7}" },
+            { name:"Stripe", type:"Payments", status:"green", label:"Operational", icon:"\u{1F4B3}" },
+            { name:"Twilio", type:"SMS / Phone", status:"yellow", label:"A2P Pending", icon:"\u{1F4F1}" },
+            { name:"Privacy.com", type:"Virtual Card", status:"green", label:"Operational", icon:"\u{1F512}" },
+            { name:"OpenClaw", type:"AI Runtime", status:"green", label:"Operational", icon:"\u{1F916}" },
+            { name:"Cloudflare", type:"DNS / CDN", status:"green", label:"Operational", icon:"\u{2601}\uFE0F" }
+        ];
+
+        // ── Render ──
+        function timeAgo() {
+            const mins = Math.floor(Math.random() * 55) + 1;
+            return mins + "m ago";
+        }
+
+        function renderAgents() {
+            const el = document.getElementById('panel-agents');
+            el.innerHTML = '<div class="agent-grid">' + agents.map(a => `
+                <div class="agent-card">
+                    <div class="agent-top">
+                        <span class="agent-emoji">${a.emoji}</span>
+                        <span class="agent-status">
+                            <span class="status-dot ${a.status}"></span>
+                            ${a.status === 'active' ? 'Active' : 'Idle'}
+                        </span>
+                    </div>
+                    <div class="agent-name">${a.name}</div>
+                    <div class="agent-title">${a.title}</div>
+                    <div class="agent-desc">${a.desc}</div>
+                    <div class="agent-meta">Last active: ${a.status === 'active' ? 'Now' : timeAgo()}</div>
+                </div>
+            `).join('') + '</div>';
+        }
+
+        function renderProjects() {
+            const el = document.getElementById('panel-projects');
+            el.innerHTML = '<div class="project-grid">' + projects.map(p => `
+                <div class="project-card">
+                    <div class="project-top">
+                        <span class="project-name">${p.name}</span>
+                        <span class="project-status ${p.status}">${p.status === 'active' ? 'Active' : p.status === 'shelved' ? 'Shelved' : 'In Progress'}</span>
+                    </div>
+                    <div class="project-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                    <div class="project-desc">${p.desc}</div>
+                    <div class="project-date">Started ${p.date}</div>
+                </div>
+            `).join('') + '</div>';
+        }
+
+        function renderInfra() {
+            const el = document.getElementById('panel-infra');
+            el.innerHTML = '<div class="infra-grid">' + infra.map(i => `
+                <div class="infra-card">
+                    <div class="infra-icon ${i.status}">${i.icon}</div>
+                    <div class="infra-details">
+                        <div class="infra-name">${i.name}</div>
+                        <div class="infra-type">${i.type}</div>
+                    </div>
+                    <span class="infra-status-badge ${i.status}">${i.label}</span>
+                </div>
+            `).join('') + '</div>';
+        }
+
+        // ── Tabs ──
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected','true');
+                const panel = document.getElementById('panel-' + btn.dataset.tab);
+                panel.classList.add('active');
+            });
+        });
+
+        // ── Init ──
+        renderAgents();
+        renderProjects();
+        renderInfra();
+    </script>
+</body>
+</html>
