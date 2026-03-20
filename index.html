@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BenAbraham — LATAM Rare Finds</title>
+    <meta name="description" content="The Christie's of Latin America. Rare art, baseball cards, collectibles, watches, and more — authenticated and delivered to US collectors.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        body{
+            font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+            background:#0a0a0a;color:#e5e5e5;
+            -webkit-font-smoothing:antialiased;
+        }
+        a{color:#f59e0b;text-decoration:none;transition:opacity .2s}
+        a:hover{opacity:.8}
+
+        /* ── Nav ── */
+        header{padding:1.75rem 2rem;width:100%;position:relative}
+        nav{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;text-transform:uppercase;letter-spacing:.09em}
+        .logo a{color:#fff!important;font-weight:700;font-size:.95rem;letter-spacing:.04em}
+        .nav-links{display:flex;gap:1.5rem}
+        .nav-links a{color:#333;transition:color .2s}
+        .nav-links a:hover,.nav-links a.active{color:#f59e0b}
+        .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
+        .hamburger span{display:block;width:22px;height:2px;background:#333}
+        @media(max-width:580px){
+            .hamburger{display:flex}
+            .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:#0e0e0e;flex-direction:column;gap:0;z-index:100;border-top:1px solid #141414}
+            .nav-links.open{display:flex}
+            .nav-links a{padding:1rem 2rem;border-bottom:1px solid #111;color:#555}
+        }
+
+        /* ── Hero ── */
+        .hero{
+            min-height:92vh;display:flex;align-items:center;justify-content:center;
+            text-align:center;padding:4rem 2rem;
+        }
+        .hero-inner{max-width:700px}
+        .hero h1{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:clamp(3.8rem,10vw,6.5rem);
+            font-weight:400;color:#fff;
+            line-height:1.0;letter-spacing:-.02em;
+            margin-bottom:1.25rem;
+        }
+        .hero .tagline{
+            font-size:.72rem;text-transform:uppercase;letter-spacing:.22em;
+            color:#2a2a2a;margin-bottom:3.5rem;
+        }
+        .hero-ctas{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+        .btn-primary{
+            background:#f59e0b;color:#0a0a0a;border:none;
+            padding:.75rem 2rem;font-size:.78rem;letter-spacing:.12em;
+            text-transform:uppercase;cursor:pointer;font-family:inherit;
+            font-weight:700;transition:opacity .2s;
+        }
+        .btn-primary:hover{opacity:.85}
+        .btn-ghost{
+            background:none;border:1px solid #222;color:#404040;
+            padding:.75rem 2rem;font-size:.78rem;letter-spacing:.12em;
+            text-transform:uppercase;cursor:pointer;font-family:inherit;
+            transition:border-color .2s,color .2s;
+        }
+        .btn-ghost:hover{border-color:#f59e0b;color:#f59e0b}
+
+        /* ── Sections ── */
+        section{padding:6rem 2rem}
+        .section-inner{max-width:1100px;margin:0 auto}
+        .divider{border:none;border-top:1px solid #0d0d0d;margin:0}
+
+        /* ── What is BenAbraham ── */
+        .about{background:#0a0a0a;text-align:center}
+        .about h2{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:clamp(1.9rem,4vw,2.8rem);
+            font-weight:400;color:#fff;
+            margin-bottom:1.75rem;letter-spacing:-.01em;
+        }
+        .about p{
+            font-size:1.05rem;color:#555;line-height:1.8;
+            max-width:680px;margin:0 auto;
+        }
+        .about p + p{margin-top:1rem}
+
+        /* ── Categories grid ── */
+        .categories{background:#0a0a0a}
+        .categories h2{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:clamp(1.4rem,3vw,1.9rem);
+            font-weight:400;color:#fff;
+            margin-bottom:2.5rem;
+            text-transform:uppercase;letter-spacing:.1em;font-size:1rem;
+            color:#333;
+        }
+        .cat-grid{
+            display:grid;
+            grid-template-columns:repeat(4,1fr);
+            gap:1px;
+            background:#111;
+        }
+        @media(max-width:800px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:440px){.cat-grid{grid-template-columns:1fr}}
+        .cat-card{
+            background:#0e0e0e;
+            padding:2rem 1.5rem;
+            border:1px solid transparent;
+            transition:border-color .2s;
+            cursor:default;
+        }
+        .cat-card:hover{border-color:#f59e0b}
+        .cat-card h3{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:1.05rem;font-weight:400;color:#fff;
+            margin-bottom:.5rem;
+        }
+        .cat-card p{font-size:.78rem;color:#404040;line-height:1.5}
+
+        /* ── How it works ── */
+        .how{background:#0a0a0a;text-align:center}
+        .how h2{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:clamp(1.5rem,3.5vw,2.2rem);
+            font-weight:400;color:#fff;
+            margin-bottom:3rem;letter-spacing:-.01em;
+        }
+        .steps{
+            display:grid;grid-template-columns:repeat(3,1fr);gap:3rem;
+            max-width:900px;margin:0 auto;
+        }
+        @media(max-width:680px){.steps{grid-template-columns:1fr;gap:2rem}}
+        .step-num{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:2.5rem;color:#f59e0b;font-weight:400;
+            line-height:1;margin-bottom:.75rem;display:block;
+        }
+        .step h4{
+            font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;
+            color:#fff;margin-bottom:.5rem;
+        }
+        .step p{font-size:.82rem;color:#444;line-height:1.65}
+
+        /* ── Final CTA ── */
+        .cta-section{
+            background:#0e0e0e;text-align:center;
+            border-top:1px solid #141414;
+        }
+        .cta-section h2{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:clamp(1.8rem,4vw,2.6rem);
+            font-weight:400;color:#fff;
+            margin-bottom:1rem;letter-spacing:-.01em;
+        }
+        .cta-section p{font-size:.88rem;color:#444;margin-bottom:2.5rem}
+        .cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+        /* ── Footer ── */
+        footer{
+            padding:1.25rem 2rem;border-top:1px solid #0d0d0d;
+            font-size:.72rem;color:#222;
+            display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;
+        }
+        footer a{color:#222}
+        footer a:hover{color:#f59e0b}
+        .legal{display:flex;gap:1.5rem}
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo"><a href="index.html">BA</a></div>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links" id="nav-links">
+                <a href="collect.html">Collect</a>
+                <a href="sell.html">Sell</a>
+                <a href="#" onclick="openRoomModal(event)">The Room</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+        <div class="hero-inner">
+            <h1>BenAbraham</h1>
+            <p class="tagline">LATAM Rare Finds &nbsp;&middot;&nbsp; Powered by AI</p>
+            <div class="hero-ctas">
+                <button class="btn-primary" id="open-chat">Chat with Ben</button>
+                <button class="btn-ghost" onclick="openRoomModal(event)">Enter The Room &rarr;</button>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ── WHAT IS BENABRAHAM ── -->
+    <section class="about">
+        <div class="section-inner">
+            <h2>The Christie's of Latin America.</h2>
+            <p>BenAbraham connects US collectors with rare and authenticated items from Latin America — art, baseball cards, collectibles, watches, music memorabilia, and more.</p>
+            <p>Artists and sellers receive 100% of their asking price, paid in crypto. Collectors get exclusive access to items that don't exist anywhere else.</p>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ── CATEGORIES ── -->
+    <section class="categories">
+        <div class="section-inner">
+            <h2>What We Source</h2>
+            <div class="cat-grid">
+                <div class="cat-card">
+                    <h3>Art &amp; NFTs</h3>
+                    <p>Venezuelan &amp; Cuban contemporary originals, digital 1/1s</p>
+                </div>
+                <div class="cat-card">
+                    <h3>Baseball Cards</h3>
+                    <p>Vintage 1950s–70s Venezuelan Topps, PSA authenticated</p>
+                </div>
+                <div class="cat-card">
+                    <h3>Collectibles</h3>
+                    <p>Complete sets, rare memorabilia, private estate finds</p>
+                </div>
+                <div class="cat-card">
+                    <h3>Music Memorabilia</h3>
+                    <p>Signed pressings, original LPs, authenticated instruments</p>
+                </div>
+                <div class="cat-card">
+                    <h3>Watches &amp; Jewelry</h3>
+                    <p>Pre-owned luxury timepieces from private LATAM sellers</p>
+                </div>
+                <div class="cat-card">
+                    <h3>Luxury Goods</h3>
+                    <p>Rare spirits, leather goods, accessories unavailable in US retail</p>
+                </div>
+                <div class="cat-card">
+                    <h3>Digital Assets</h3>
+                    <p>On-chain art with physical prints, emerging LATAM artists</p>
+                </div>
+                <div class="cat-card">
+                    <h3>Distressed Real Estate</h3>
+                    <p>Below-market LATAM properties, verified and off-market</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ── HOW IT WORKS ── -->
+    <section class="how">
+        <div class="section-inner">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <span class="step-num">01</span>
+                    <h4>Browse or Chat with Ben</h4>
+                    <p>Explore the collection directly, or tell Ben what you're looking for. He curates from there.</p>
+                </div>
+                <div class="step">
+                    <span class="step-num">02</span>
+                    <h4>Claim Your Item</h4>
+                    <p>Reserve through Stripe or email. Payment is held in escrow until delivery is confirmed.</p>
+                </div>
+                <div class="step">
+                    <span class="step-num">03</span>
+                    <h4>Receive — Authenticated, Delivered</h4>
+                    <p>Your item ships with full provenance documentation. Crypto or card accepted.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ── CTA ── -->
+    <section class="cta-section">
+        <div class="section-inner">
+            <h2>Ready to collect?</h2>
+            <p>Browse the full collection, or let Ben find something for you.</p>
+            <div class="cta-btns">
+                <button class="btn-primary" id="open-chat-2">Chat with Ben</button>
+                <a href="collect.html" class="btn-ghost">Browse the Collection &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <span>&copy; 2026 Ben Abraham / Mount Control LLC</span>
+        <div class="legal">
+            <a href="privacy.html">Privacy</a>
+            <a href="terms.html">Terms</a>
+        </div>
+    </footer>
+
+    <script>window.BA_CHAT_MODE = 'home';</script>
+    <script src="chat.js"></script>
+    <script>
+        document.getElementById('open-chat').addEventListener('click', function() {
+            document.getElementById('ba-fab').click();
+        });
+        document.getElementById('open-chat-2').addEventListener('click', function() {
+            document.getElementById('ba-fab').click();
+        });
+        (function(){
+            var b=document.getElementById('hamburger'),n=document.getElementById('nav-links');
+            if(b&&n)b.addEventListener('click',function(){n.classList.toggle('open')});
+        })();
+    </script>
+
+<!-- Room Access Modal -->
+<div id="room-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,10,10,0.92);align-items:center;justify-content:center;padding:1.5rem;" aria-modal="true" role="dialog">
+  <div id="room-panel" style="background:#0e0e0e;border:1px solid #2a2a2a;padding:2.5rem 2rem;width:100%;max-width:380px;text-align:center;position:relative;">
+    <button onclick="closeRoomModal()" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#666;font-size:1.2rem;cursor:pointer;line-height:1;" aria-label="Close">&times;</button>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:700;color:#f5f0e8;margin:0 0 0.4rem;">The Room</h2>
+    <p style="font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;color:#666;margin:0 0 2rem;">Private access only.</p>
+    <input id="room-code" type="password" placeholder="Enter access code" autocomplete="off"
+      style="width:100%;box-sizing:border-box;background:#1a1a1a;border:1px solid #2a2a2a;color:#f5f0e8;padding:0.85rem 1rem;font-size:1rem;font-family:inherit;outline:none;text-align:center;letter-spacing:0.15em;margin-bottom:1rem;" />
+    <p id="room-error" style="color:#ef4444;font-size:0.8rem;min-height:1.2em;margin:0 0 0.75rem;display:none;">Invalid code.</p>
+    <button onclick="submitRoomCode()"
+      style="width:100%;background:#f59e0b;color:#0a0a0a;border:none;padding:0.9rem;font-size:0.85rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Enter</button>
+    <p style="margin:1.25rem 0 0;"><a href="/cdn-cgi/l/email-protection#f09d95b092959e9192829198919dde9199cf8385929a959384cda29f9f9dd0b19393958383d0a2958185958384" style="color:#666;font-size:0.78rem;text-decoration:none;">Request access &rarr;</a></p>
+  </div>
+</div>
+<style>
+@keyframes room-shake{0%,100%{transform:translateX(0)}15%,45%,75%{transform:translateX(-6px)}30%,60%,90%{transform:translateX(6px)}}
+.room-shake{animation:room-shake 0.45s ease-in-out;}
+</style>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function(){
+  var modal = document.getElementById('room-modal');
+  var panel = document.getElementById('room-panel');
+  var input = document.getElementById('room-code');
+  var err   = document.getElementById('room-error');
+
+  modal.style.display = 'none';
+
+  window.openRoomModal = function(e){
+    if(e) e.preventDefault();
+    modal.style.display = 'flex';
+    input.value = '';
+    err.style.display = 'none';
+    setTimeout(function(){ input.focus(); }, 80);
+  };
+
+  window.closeRoomModal = function(){
+    modal.style.display = 'none';
+  };
+
+  window.submitRoomCode = function(){
+    if(input.value.trim() === '613'){
+      window.location.href = 'members.html';
+    } else {
+      input.value = '';
+      err.style.display = 'block';
+      input.classList.remove('room-shake');
+      void input.offsetWidth;
+      input.classList.add('room-shake');
+      input.addEventListener('animationend', function(){ input.classList.remove('room-shake'); }, {once:true});
+    }
+  };
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal.style.display !== 'none') closeRoomModal();
+    if(e.key === 'Enter' && modal.style.display !== 'none') submitRoomCode();
+  });
+
+  modal.addEventListener('click', function(e){
+    if(e.target === modal) closeRoomModal();
+  });
+})();
+</script>
+
+</body>
+</html>
