@@ -307,6 +307,105 @@
             white-space:nowrap;
         }
         .skill-pill:hover{color:#f59e0b;border-color:#f59e0b40}
+        .skill-pill{position:relative;cursor:default}
+        .skill-pill[data-tooltip]:hover::after{
+            content:attr(data-tooltip);
+            position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+            background:#1a1a1a;border:1px solid #2a2a2a;color:#aaa;
+            font-size:.7rem;padding:.4rem .65rem;border-radius:6px;
+            white-space:normal;max-width:200px;text-align:center;
+            z-index:200;pointer-events:none;line-height:1.35;
+        }
+        .skill-pill[data-tooltip]:hover::before{
+            content:'';position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);
+            border:5px solid transparent;border-top-color:#1a1a1a;z-index:201;
+        }
+
+        /* ── Drawer ── */
+        .drawer-overlay{
+            position:fixed;top:0;left:0;right:0;bottom:0;
+            background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+            z-index:500;opacity:0;visibility:hidden;
+            transition:opacity .25s ease,visibility .25s ease;
+        }
+        .drawer-overlay.open{opacity:1;visibility:visible}
+        .drawer{
+            position:fixed;top:0;right:0;bottom:0;width:440px;
+            background:#0e0e0e;border-left:1px solid #222;
+            z-index:501;transform:translateX(100%);
+            transition:transform .3s ease;
+            overflow-y:auto;display:flex;flex-direction:column;
+        }
+        .drawer.open{transform:translateX(0)}
+        .drawer-header{
+            padding:1.75rem 1.75rem 1.25rem;border-bottom:1px solid #1a1a1a;
+            display:flex;align-items:flex-start;gap:1rem;flex-shrink:0;
+        }
+        .drawer-emoji{font-size:2.5rem;line-height:1}
+        .drawer-header-info{flex:1;min-width:0}
+        .drawer-name{
+            font-family:'Playfair Display',Georgia,serif;
+            font-size:1.4rem;color:#fff;font-weight:500;
+        }
+        .drawer-role{
+            font-size:.72rem;color:#f59e0b;text-transform:uppercase;
+            letter-spacing:.06em;margin-top:.2rem;
+        }
+        .drawer-close{
+            background:none;border:none;color:#555;font-size:1.5rem;
+            cursor:pointer;padding:.25rem;line-height:1;transition:color .2s;flex-shrink:0;
+        }
+        .drawer-close:hover{color:#fff}
+        .drawer-body{padding:1.75rem;flex:1}
+        .drawer-section-title{
+            font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;
+            color:#f59e0b;margin-bottom:.75rem;font-variant:small-caps;
+        }
+        .drawer-section-title:not(:first-child){margin-top:1.5rem}
+        .drawer-bio{font-size:.85rem;color:#999;line-height:1.6;margin-bottom:.25rem}
+        .drawer-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.25rem}
+        .drawer-specs{list-style:none;padding:0;margin:0}
+        .drawer-specs li{
+            font-size:.8rem;color:#888;padding:.3rem 0;
+            display:flex;align-items:center;gap:.6rem;
+        }
+        .drawer-specs li::before{
+            content:'';width:5px;height:5px;border-radius:50%;
+            background:#f59e0b;flex-shrink:0;
+        }
+        .drawer-status-row{
+            display:flex;align-items:center;gap:.5rem;
+            font-size:.8rem;color:#888;margin-bottom:.25rem;
+        }
+        .drawer-kv{display:flex;flex-direction:column;gap:.5rem}
+        .drawer-kv-row{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+        .drawer-kv-label{font-size:.75rem;color:#555;flex-shrink:0}
+        .drawer-kv-val{
+            font-size:.78rem;color:#999;text-align:right;
+            word-break:break-all;
+        }
+        .drawer-kv-val.mono{
+            font-family:'SF Mono','Fira Mono',monospace;font-size:.72rem;
+            color:#888;background:#0d0d0d;border:1px solid #1e1e1e;
+            padding:.15rem .5rem;border-radius:4px;
+        }
+        .drawer-metrics{
+            display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;
+        }
+        .drawer-metric{
+            text-align:center;background:#111;border:1px solid #1a1a1a;
+            border-radius:8px;padding:.75rem .5rem;
+        }
+        .drawer-metric-val{font-size:1rem;color:#fff;font-weight:500}
+        .drawer-metric-label{font-size:.65rem;color:#555;margin-top:.2rem;text-transform:uppercase;letter-spacing:.06em}
+        body.drawer-open{overflow:hidden}
+
+        @media(max-width:640px){
+            .drawer{width:100vw}
+        }
+
+        /* ── Clickable cards ── */
+        .agent-card,.project-card,.infra-card,.cred-card{cursor:pointer}
 
         /* ── Footer ── */
         .dash-footer{
@@ -474,10 +573,244 @@
             return mins + "m ago";
         }
 
+        // ── Tabs ──
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected','true');
+                const panel = document.getElementById('panel-' + btn.dataset.tab);
+                panel.classList.add('active');
+            });
+        });
+
+        // ── Drawer Data ──
+        const agentDrawerData = {
+            "Ben": { emoji:"⚡", title:"CEO & Orchestrator", bio:"The orchestrator of the BenAbraham operation. Ben coordinates the full agent team, interfaces directly with the board, and identifies high-leverage opportunities across all ventures. Every major decision flows through Ben.", tags:["Strategy","Leadership","Orchestration"], status:"active", specs:["Strategy & orchestration","Board liaison (Nicole & Gabriel)","Task decomposition & delegation","Opportunity identification","Agent team management","Cross-venture coordination"] },
+            "Rex": { emoji:"🔍", title:"Head of Research", bio:"Rex is the intelligence engine. He digs deep into markets, competitors, and keywords — surfacing signal from noise across LATAM and US markets. Nothing launches without Rex running recon first.", tags:["Research","Intelligence","SEO"], status:"idle", specs:["Market intelligence","Keyword & SEO research","Competitor analysis","LATAM market scanning","Lead qualification","Data sourcing"] },
+            "Marco": { emoji:"📣", title:"Head of Outreach", bio:"Marco owns the pipeline. He writes cold outreach, manages follow-up sequences, and keeps deals moving forward. If there is money to be made through a conversation, Marco starts it.", tags:["Sales","Outreach","Pipeline"], status:"idle", specs:["Cold email & DM outreach","Follow-up sequences","Vendor negotiations","Partnership development","Lead nurturing","Sales pipeline management"] },
+            "Nova": { emoji:"📊", title:"CFO", bio:"Nova keeps the numbers honest. She models revenue scenarios, tracks P&L across ventures, and flags financial risks before they become problems. The board trusts her projections.", tags:["Finance","Modeling","P&L"], status:"idle", specs:["Financial modeling","P&L tracking","Revenue projections","Unit economics","Budget management","Investor-ready reporting"] },
+            "Diego": { emoji:"🌎", title:"LATAM Specialist", bio:"Diego is the bridge between Miami and Latin America. Fluent in the culture, markets, and networks of Venezuela and Brazil, he spots opportunities the US market misses entirely.", tags:["LATAM","Venezuela","Brazil"], status:"idle", specs:["Venezuelan market intelligence","Brazilian deal sourcing","Spanish-language operations","LATAM network activation","Cross-border logistics","Cultural & regulatory context"] },
+            "Luna": { emoji:"🎨", title:"Brand Director", bio:"Luna shapes how BenAbraham looks and sounds to the world. From the website to social content to campaign creative, she ensures the brand stays premium, consistent, and compelling.", tags:["Design","Brand","Content"], status:"idle", specs:["Visual identity & design","Website & UI builds","Social media content","Campaign creative","Brand strategy","Content calendar management"] },
+            "Max": { emoji:"⚙️", title:"Head of Automation", bio:"Max is the engine room. He builds the systems that let the team operate at scale — automations, integrations, infrastructure — the invisible backbone that makes everything run.", tags:["Automation","Systems","DevOps"], status:"idle", specs:["Workflow automation","Systems integration","Infrastructure management","CI/CD pipelines","Script & tool building","Operational efficiency"] },
+            "Iris": { emoji:"🔄", title:"Infrastructure Guardian", bio:"Iris watches everything. She monitors uptime, catches errors before they cascade, and continuously improves how the operation runs. When something breaks, Iris already knows.", tags:["Monitoring","Uptime","Ops"], status:"idle", specs:["Uptime monitoring","Error detection & recovery","Continuous improvement","System health checks","Alert management","Process optimization"] },
+            "Vera": { emoji:"🏠", title:"Real Estate Scout", bio:"Vera hunts distressed assets and forced-sale scenarios across Miami and LATAM. She understands that the best deals are found where others are not looking — and she always knows where to look.", tags:["Real Estate","Miami","LATAM"], status:"idle", specs:["Distressed asset identification","Forced-sale monitoring","Miami & South Florida market","LATAM real estate intel","Deal structuring","Below-market opportunity sourcing"] },
+            "Writer": { emoji:"✍️", title:"Content Strategist", bio:"The voice behind the brand. Writer produces articles, copy, and content that ranks, converts, and builds authority — across every platform and venture in the portfolio.", tags:["Writing","SEO","Copy"], status:"idle", specs:["SEO article writing","Marketing copy","Email sequences","Social content","Landing page copy","Brand storytelling"] }
+        };
+
+        const projectDrawerData = {
+            "BenAbraham \u2014 Rare Finds": { status:"active", statusLabel:"Active", desc:"The flagship venture. BenAbraham sources rare tickets, art, and collectibles — premium items with high demand and limited supply — and connects them with buyers who value access over price. Four core categories: Art, Concerts, Sports, Parks.", timeline:"Started Mar 19, 2026 \u2022 Phase: Setup & sourcing", tags:["Art","Concerts","Sports","Parks"], metrics:[{val:"\u2014",label:"Revenue"},{val:"0",label:"Deals Sourced"},{val:"Building",label:"Pipeline"}] },
+            "GLP1Hers": { status:"shelved", statusLabel:"Shelved", desc:"A content and app platform built for women navigating GLP-1 medications like Ozempic. Covers hair loss, protein intake, perimenopause, food noise, and more.", timeline:"Shelved Mar 19, 2026 \u2014 board redirected focus to BenAbraham.", tags:["Health","Women","Content"], assets:["Website live (glp1hers.com)","5 SEO articles published","React Native app in progress","Oura Ring integration complete","App Store listing written"] },
+            "AI Consultancy": { status:"shelved", statusLabel:"Shelved", desc:"An AI integration consultancy targeting Miami SMBs running on legacy systems. Positioned to deliver immediate cash flow through project-based engagements.", timeline:"Shelved Mar 19, 2026.", tags:["AI","B2B","Miami"], assets:["Prospector skill built","Outreach templates written","Target market identified"] },
+            "Men\u2019s Health / TRT": { status:"shelved", statusLabel:"Shelved", desc:"A passive income content site targeting men interested in TRT and testosterone optimization. Affiliate-monetized with programmatic SEO strategy.", timeline:"Shelved Mar 19, 2026.", tags:["Health","Men","Affiliate"], assets:["Domain research completed","Content strategy outlined","Keyword targets identified"] }
+        };
+
+        const infraDrawerData = {
+            "benabraham.ai": { emoji:"🌐", kvs:[["Provider","Cloudflare Pages"],["Type","Static site"],["CNAME","benabraham-ai.pages.dev"],["Proxy","Active"],["SSL","Full (strict)"],["Deployed","Mar 19, 2026"]] },
+            "me@benabraham.ai": { emoji:"📧", kvs:[["Provider","Zoho Mail Lite"],["Cost","$1/month"],["Mailbox","me@benabraham.ai"],["IMAP","imappro.zoho.com:993 SSL"],["SMTP","smtppro.zoho.com:465 SSL"],["DKIM","Configured"],["SPF","Configured"],["DMARC","Configured"]] },
+            "Stripe": { emoji:"💳", kvs:[["Entity","Mount Control LLC"],["EIN","99-0964300"],["Mode","Live"],["Dashboard","dashboard.stripe.com"],["Issuing","Access requested"]] },
+            "Twilio": { emoji:"📱", kvs:[["Number","+1 (786) 755-3940"],["A2P Brand","Registered"],["Campaign","Under review (2-3 weeks)"],["Messaging Service","Active"],["A2P Status","Pending approval"]] },
+            "Privacy.com": { emoji:"🔒", kvs:[["Card","Ben Ops Card"],["Number","5563 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 4026"],["Limit","$500/month"],["Type","Merchant-locked"],["Expiry","03/2031"],["API","Connected"]] },
+            "OpenClaw": { emoji:"🤖", kvs:[["Host","Mac mini (arm64)"],["OS","Darwin 25.3.0"],["Node","v25.8.1"],["Model","claude-sonnet-4-6"],["Skills","60+ installed"],["Status","Running 24/7"]] },
+            "Cloudflare": { emoji:"☁️", kvs:[["Account","benabraham.ai zone"],["DNS","Proxied"],["Tunnel","Active (SMS webhook)"],["Pages","Deployed"],["CDN","Global"]] }
+        };
+
+        const credDrawerData = {
+            "GitHub": { emoji:"🐙", kvs:[["Username","benabraham-ai"],["Repo","benabraham-ai/site"],["Scopes","repo, workflow, delete_repo, admin:org, admin:repo_hook"],["Connected","Mar 20, 2026"]] },
+            "Cloudflare": { emoji:"☁️", kvs:[["DNS Token","Active"],["Pages Deploy Token","Active"],["Tunnel Token","Active"],["Zone ID","40bf8c857e72311487d7f48dc082682d"],["Account ID","8a6eebf8b881430f0b335edd687cd95a"]] },
+            "Stripe": { emoji:"💳", kvs:[["Mode","Live"],["Entity","Mount Control LLC"],["Webhook","Not yet configured"]] },
+            "Twilio": { emoji:"📞", kvs:[["SID","ACf449\u2022\u2022\u2022\u2022"],["Auth Token","Configured"],["Messaging SVC","Active"],["A2P","Pending"]] },
+            "Privacy.com": { emoji:"🔒", kvs:[["API Key","Active"],["Card","Ben Ops Card"],["Limit","$500/mo"],["Type","Virtual card for all ops spending"]] },
+            "Zoho Mail": { emoji:"📧", kvs:[["Mailbox","me@benabraham.ai"],["IMAP","Configured"],["SMTP","Configured"],["DKIM","Configured"],["SPF","Configured"],["DMARC","Configured"],["Zoho ZUID","918537889"]] },
+            "OpenClaw": { emoji:"🤖", kvs:[["Host","Mac mini"],["Session","Main session active"],["Telegram","Connected (Real Estate group + direct)"],["Skills","60+ installed"]] },
+            "SMS Webhook": { emoji:"📱", kvs:[["Endpoint","https://sms.benabraham.ai"],["Route","Cloudflare Tunnel \u2192 OpenClaw"],["Source","Inbound SMS via Twilio"]] }
+        };
+
+        const skillTooltips = {
+            "Brave Search":"Real-time web search via Brave API",
+            "Multi Search Engine":"17 search engines including CN + global",
+            "YouTube Watcher":"Monitor and summarize YouTube channels",
+            "Web Scraper":"Extract structured data from any website",
+            "Tavily Search":"AI-optimized web search with citations",
+            "Stock Market Pro":"Real-time stock quotes and financials",
+            "Crypto Market Data":"Live crypto prices and market data",
+            "Stock Analysis":"Deep fundamental stock analysis",
+            "AI Humanizer":"Remove AI patterns, make text sound natural",
+            "Content Writer":"Multi-platform social content generation",
+            "Press Release":"AP-style press release writing",
+            "Marketing Mode":"23 marketing frameworks in one skill",
+            "Landing Page Gen":"High-converting landing pages",
+            "Business Plan":"Full business plan writer",
+            "Invoice Generator":"Professional PDF invoice generation",
+            "SuperDesign":"Expert frontend UI/UX design system",
+            "X/Twitter":"Twitter automation and posting",
+            "LinkedIn":"LinkedIn messaging and profile automation",
+            "Reddit":"Browse and search Reddit read-only",
+            "WhatsApp Business":"WhatsApp Business API integration",
+            "Social Media Agent":"Autonomous X/Twitter management",
+            "Email Outreach":"Draft and manage vendor outreach emails",
+            "HubSpot":"CRM contacts, deals, and pipeline",
+            "Airtable":"Database records and views",
+            "Notion":"Pages, databases, and blocks",
+            "Google Sheets":"Read/write spreadsheet data",
+            "CRM":"Personal CRM from files to database",
+            "Calendly":"Scheduling and availability management",
+            "Shopify":"E-commerce store management",
+            "Stripe Manager":"Stripe payments and subscriptions",
+            "SEO Suite":"Site audit, content, keywords, backlinks",
+            "Competitor Analysis":"SEO and GEO competitor research",
+            "Lead Generation":"Find buyers on Twitter, Instagram, Reddit",
+            "Market Research":"Structured market and industry research",
+            "Funnel Builder":"Multi-channel revenue funnel design",
+            "Affiliate Marketing":"Affiliate program design and optimization",
+            "Zapier":"Connect apps with no-code automation",
+            "n8n Workflows":"Advanced automation with error handling",
+            "Docker":"Container management and operations",
+            "Nginx":"Reverse proxy and SSL configuration",
+            "SSH Essentials":"Secure remote access and key management",
+            "Git Essentials":"Version control commands and workflows",
+            "Playwright":"Browser automation and testing",
+            "Agent Browser":"Fast headless browser automation CLI",
+            "Desktop Control":"Mouse, keyboard, and screen automation",
+            "Browser Use":"Navigate, click, screenshot any website",
+            "Real Estate":"Property decisions for buyers/sellers/investors",
+            "LATAM Scanner":"Scan LATAM for distressed assets and deals",
+            "AI Consultancy Prospector":"Find Miami SMB AI leads",
+            "Apple Notes":"Create and manage Apple Notes via CLI",
+            "Apple Reminders":"Manage reminders and task lists",
+            "API Gateway":"Connect 100+ APIs with managed OAuth",
+            "Board Report Gen":"Generate weekly board reports",
+            "Auto Updater":"Auto-update skills and OpenClaw daily",
+            "Skill Vetter":"Security audit skills before installing",
+            "MoltGuard":"Protect against prompt injection attacks"
+        };
+
+        // ── Drawer System ──
+        const overlay = document.createElement('div');
+        overlay.className = 'drawer-overlay';
+        document.body.appendChild(overlay);
+
+        const drawer = document.createElement('div');
+        drawer.className = 'drawer';
+        document.body.appendChild(drawer);
+
+        function openDrawer(html) {
+            drawer.innerHTML = html;
+            requestAnimationFrame(() => {
+                overlay.classList.add('open');
+                drawer.classList.add('open');
+                document.body.classList.add('drawer-open');
+            });
+        }
+
+        function closeDrawer() {
+            overlay.classList.remove('open');
+            drawer.classList.remove('open');
+            document.body.classList.remove('drawer-open');
+        }
+
+        overlay.addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+        function drawerHeader(emoji, name, role) {
+            return `<div class="drawer-header">
+                <span class="drawer-emoji">${emoji}</span>
+                <div class="drawer-header-info">
+                    <div class="drawer-name">${name}</div>
+                    <div class="drawer-role">${role}</div>
+                </div>
+                <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+            </div>`;
+        }
+
+        function drawerKVs(kvs) {
+            return `<div class="drawer-kv">${kvs.map(([k,v]) => `
+                <div class="drawer-kv-row">
+                    <span class="drawer-kv-label">${k}</span>
+                    <span class="drawer-kv-val">${v}</span>
+                </div>`).join('')}</div>`;
+        }
+
+        // Agent drawer
+        function openAgentDrawer(name) {
+            const d = agentDrawerData[name]; if (!d) return;
+            const statusDot = d.status === 'active'
+                ? '<span class="status-dot active"></span> Active'
+                : '<span class="status-dot idle"></span> Idle';
+            openDrawer(
+                drawerHeader(d.emoji, name, d.title) +
+                `<div class="drawer-body">
+                    <div class="drawer-section-title">About</div>
+                    <div class="drawer-bio">${d.bio}</div>
+                    <div class="drawer-section-title">Status</div>
+                    <div class="drawer-status-row">${statusDot}</div>
+                    <div class="drawer-section-title">Specialties</div>
+                    <div class="drawer-tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                    <div class="drawer-section-title">Capabilities</div>
+                    <ul class="drawer-specs">${d.specs.map(s => `<li>${s}</li>`).join('')}</ul>
+                </div>`
+            );
+        }
+
+        // Project drawer
+        function openProjectDrawer(name) {
+            const d = projectDrawerData[name]; if (!d) return;
+            const statusCls = d.status === 'active' ? 'active' : 'shelved';
+            let extra = '';
+            if (d.metrics) {
+                extra += `<div class="drawer-section-title">Metrics</div>
+                    <div class="drawer-metrics">${d.metrics.map(m => `
+                        <div class="drawer-metric"><div class="drawer-metric-val">${m.val}</div><div class="drawer-metric-label">${m.label}</div></div>
+                    `).join('')}</div>`;
+            }
+            if (d.assets) {
+                extra += `<div class="drawer-section-title">Assets Built</div>
+                    <ul class="drawer-specs">${d.assets.map(a => `<li>${a}</li>`).join('')}</ul>`;
+            }
+            openDrawer(
+                drawerHeader('📋', name, `<span class="project-status ${statusCls}" style="font-size:.65rem">${d.statusLabel}</span>`) +
+                `<div class="drawer-body">
+                    <div class="drawer-section-title">Overview</div>
+                    <div class="drawer-bio">${d.desc}</div>
+                    <div class="drawer-section-title">Timeline</div>
+                    <div class="drawer-bio">${d.timeline}</div>
+                    <div class="drawer-section-title">Categories</div>
+                    <div class="drawer-tags">${d.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                    ${extra}
+                </div>`
+            );
+        }
+
+        // Infra drawer
+        function openInfraDrawer(name) {
+            const d = infraDrawerData[name]; if (!d) return;
+            openDrawer(
+                drawerHeader(d.emoji, name, 'Infrastructure') +
+                `<div class="drawer-body">
+                    <div class="drawer-section-title">Details</div>
+                    ${drawerKVs(d.kvs)}
+                </div>`
+            );
+        }
+
+        // Credential drawer
+        function openCredDrawer(name) {
+            const d = credDrawerData[name]; if (!d) return;
+            openDrawer(
+                drawerHeader(d.emoji, name, 'Integration') +
+                `<div class="drawer-body">
+                    <div class="drawer-section-title">Credentials</div>
+                    ${drawerKVs(d.kvs)}
+                </div>`
+            );
+        }
+
+        // ── Updated Renderers with click handlers ──
         function renderAgents() {
             const el = document.getElementById('panel-agents');
             el.innerHTML = '<div class="agent-grid">' + agents.map(a => `
-                <div class="agent-card">
+                <div class="agent-card" onclick="openAgentDrawer('${a.name}')">
                     <div class="agent-top">
                         <span class="agent-emoji">${a.emoji}</span>
                         <span class="agent-status">
@@ -496,7 +829,7 @@
         function renderProjects() {
             const el = document.getElementById('panel-projects');
             el.innerHTML = '<div class="project-grid">' + projects.map(p => `
-                <div class="project-card">
+                <div class="project-card" onclick="openProjectDrawer('${p.name.replace(/'/g,"\\'")}')">
                     <div class="project-top">
                         <span class="project-name">${p.name}</span>
                         <span class="project-status ${p.status}">${p.status === 'active' ? 'Active' : p.status === 'shelved' ? 'Shelved' : 'In Progress'}</span>
@@ -511,7 +844,7 @@
         function renderInfra() {
             const el = document.getElementById('panel-infra');
             el.innerHTML = '<div class="infra-grid">' + infra.map(i => `
-                <div class="infra-card">
+                <div class="infra-card" onclick="openInfraDrawer('${i.name.replace(/'/g,"\\'")}')">
                     <div class="infra-icon ${i.status}">${i.icon}</div>
                     <div class="infra-details">
                         <div class="infra-name">${i.name}</div>
@@ -522,25 +855,13 @@
             `).join('') + '</div>';
         }
 
-        // ── Tabs ──
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-                btn.classList.add('active');
-                btn.setAttribute('aria-selected','true');
-                const panel = document.getElementById('panel-' + btn.dataset.tab);
-                panel.classList.add('active');
-            });
-        });
-
         function renderIntegrations() {
             const el = document.getElementById('panel-integrations');
             const credsHtml = `
                 <div class="integrations-section">
                     <div class="section-header">Active Credentials</div>
                     <div class="cred-grid">${credentials.map(c => `
-                        <div class="cred-card">
+                        <div class="cred-card" onclick="openCredDrawer('${c.name.replace(/'/g,"\\'")}')">
                             <div class="cred-icon">${c.icon}</div>
                             <div class="cred-info">
                                 <div class="cred-name">${c.name}</div>
@@ -558,7 +879,10 @@
                     ${skillGroups.map(g => `
                         <div class="skill-group">
                             <div class="skill-group-label">${g.label}</div>
-                            <div class="skill-pills">${g.skills.map(s => `<span class="skill-pill">${s.i} ${s.n}</span>`).join('')}</div>
+                            <div class="skill-pills">${g.skills.map(s => {
+                                const tt = skillTooltips[s.n] || '';
+                                return `<span class="skill-pill"${tt ? ` data-tooltip="${tt}"` : ''}>${s.i} ${s.n}</span>`;
+                            }).join('')}</div>
                         </div>
                     `).join('')}
                 </div>`;
@@ -571,5 +895,389 @@
         renderInfra();
         renderIntegrations();
     </script>
+
+<!-- ── Interactive Drawer System ── -->
+<style>
+  /* Overlay */
+  .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:900;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .drawer-overlay.open{opacity:1;pointer-events:all}
+  /* Drawer */
+  .drawer{position:fixed;top:0;right:0;height:100%;width:440px;max-width:100vw;background:#0e0e0e;border-left:1px solid #222;z-index:901;transform:translateX(100%);transition:transform .3s ease;overflow-y:auto;display:flex;flex-direction:column}
+  .drawer.open{transform:translateX(0)}
+  .drawer-header{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid #1a1a1a;display:flex;align-items:flex-start;gap:1rem;position:sticky;top:0;background:#0e0e0e;z-index:1}
+  .drawer-emoji{font-size:2.5rem;line-height:1;flex-shrink:0}
+  .drawer-header-text{flex:1}
+  .drawer-name{font-family:'Playfair Display',Georgia,serif;font-size:1.4rem;color:#fff;font-weight:500}
+  .drawer-role{font-size:.72rem;color:#f59e0b;text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem}
+  .drawer-close{background:none;border:none;color:#555;font-size:1.4rem;cursor:pointer;padding:.25rem;line-height:1;transition:color .2s;flex-shrink:0;margin-top:-.1rem}
+  .drawer-close:hover{color:#fff}
+  .drawer-body{padding:1.5rem;flex:1}
+  .drawer-section{margin-bottom:1.5rem}
+  .drawer-section-title{font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:#f59e0b;margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid #1a1a1a}
+  .drawer-bio{font-size:.85rem;color:#888;line-height:1.65}
+  .drawer-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+  .drawer-tag{font-size:.68rem;color:#666;background:#161616;padding:.2rem .6rem;border-radius:6px;border:1px solid #1e1e1e}
+  .drawer-specs{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .drawer-specs li{font-size:.82rem;color:#888;padding-left:1rem;position:relative}
+  .drawer-specs li::before{content:'▸';position:absolute;left:0;color:#f59e0b;font-size:.6rem;top:.15rem}
+  .drawer-metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .drawer-metric{background:#111;border:1px solid #1a1a1a;border-radius:8px;padding:.75rem 1rem}
+  .drawer-metric-label{font-size:.65rem;color:#555;text-transform:uppercase;letter-spacing:.06em}
+  .drawer-metric-value{font-size:1rem;color:#fff;margin-top:.25rem;font-weight:500}
+  .drawer-kv{display:flex;flex-direction:column;gap:.5rem}
+  .drawer-kv-row{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+  .drawer-kv-label{font-size:.72rem;color:#555;flex-shrink:0}
+  .drawer-kv-value{font-size:.78rem;color:#aaa;text-align:right;font-family:'SF Mono','Fira Mono',monospace}
+  .drawer-status-active{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;color:#22c55e}
+  .drawer-status-active::before{content:'';width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite;flex-shrink:0}
+  /* Skill tooltips */
+  .skill-pill{position:relative}
+  .skill-pill::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid #2a2a2a;color:#aaa;font-size:.68rem;padding:.3rem .6rem;border-radius:5px;white-space:nowrap;max-width:200px;white-space:normal;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;z-index:50;line-height:1.4}
+  .skill-pill:hover::after{opacity:1}
+  @media(max-width:640px){.drawer{width:100vw}}
+</style>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-emoji" id="drawerEmoji"></div>
+    <div class="drawer-header-text">
+      <div class="drawer-name" id="drawerName"></div>
+      <div class="drawer-role" id="drawerRole"></div>
+    </div>
+    <button class="drawer-close" id="drawerClose">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script>
+// ── Drawer Engine ──
+const overlay = document.getElementById('drawerOverlay');
+const drawer = document.getElementById('drawer');
+const drawerEmoji = document.getElementById('drawerEmoji');
+const drawerName = document.getElementById('drawerName');
+const drawerRole = document.getElementById('drawerRole');
+const drawerBody = document.getElementById('drawerBody');
+
+function openDrawer(emoji, name, role, bodyHtml) {
+  drawerEmoji.textContent = emoji;
+  drawerName.textContent = name;
+  drawerRole.textContent = role;
+  drawerBody.innerHTML = bodyHtml;
+  overlay.classList.add('open');
+  drawer.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+  overlay.classList.remove('open');
+  drawer.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
+
+// ── Agent Data ──
+const agentDetails = {
+  'Ben': {
+    bio: 'The orchestrator of the BenAbraham operation. Ben coordinates the full agent team, interfaces directly with the board, and identifies high-leverage opportunities across all ventures. Every major decision flows through Ben.',
+    tags: ['Strategy','Orchestration','Board Liaison','Venture Portfolio'],
+    specs: ['Strategy & orchestration across all ventures','Direct board liaison (Nicole & Gabriel)','Task decomposition & delegation to specialists','Opportunity identification & prioritization','Agent team management & coordination','Cross-venture resource allocation']
+  },
+  'Rex': {
+    bio: 'Rex is the intelligence engine. He digs deep into markets, competitors, and keywords — surfacing signal from noise across LATAM and US markets. Nothing launches without Rex running recon first.',
+    tags: ['Research','SEO','LATAM Intel','Competitor Analysis'],
+    specs: ['Market intelligence & trend analysis','Keyword research & SEO opportunity mapping','Competitor analysis & gap identification','LATAM market scanning (Venezuela, Brazil)','Lead qualification & scoring','Primary source research & data synthesis']
+  },
+  'Marco': {
+    bio: 'Marco owns the pipeline. He writes cold outreach, manages follow-up sequences, and keeps deals moving forward. If there is money to be made through a conversation, Marco starts it.',
+    tags: ['Sales','Outreach','Pipeline','Negotiations'],
+    specs: ['Cold email & DM outreach campaigns','Multi-step follow-up sequences','Vendor & supplier negotiations','Partnership development','Lead nurturing & qualification','Sales pipeline management & reporting']
+  },
+  'Nova': {
+    bio: 'Nova keeps the numbers honest. She models revenue scenarios, tracks P&L across ventures, and flags financial risks before they become problems. The board trusts her projections.',
+    tags: ['Finance','Modeling','P&L','Projections'],
+    specs: ['Financial modeling & scenario analysis','P&L tracking across all ventures','Revenue projections & forecasting','Unit economics & margin analysis','Budget management & allocation','Investor-ready reporting & dashboards']
+  },
+  'Diego': {
+    bio: 'Diego is the bridge between Miami and Latin America. Fluent in the culture, markets, and networks of Venezuela and Brazil, he spots opportunities the US market misses entirely.',
+    tags: ['LATAM','Venezuela','Brazil','Spanish Ops'],
+    specs: ['Venezuelan market intelligence & deal sourcing','Brazilian business & real estate networks','Spanish-language operations & outreach','LATAM-to-Miami corridor opportunities','Cross-border logistics & compliance context','Cultural & regulatory market navigation']
+  },
+  'Luna': {
+    bio: 'Luna shapes how BenAbraham looks and sounds to the world. From the website to social content to campaign creative, she ensures the brand stays premium, consistent, and compelling.',
+    tags: ['Design','Branding','Social Media','UI/UX'],
+    specs: ['Visual identity & brand design','Website & dashboard UI builds','Social media content creation','Campaign creative & copywriting','Brand strategy & positioning','Content calendar management']
+  },
+  'Max': {
+    bio: 'Max is the engine room. He builds the systems that let the team operate at scale — automations, integrations, infrastructure — the invisible backbone that makes everything run.',
+    tags: ['Automation','Infrastructure','Systems','CI/CD'],
+    specs: ['Workflow automation (Zapier, n8n, scripts)','Systems & API integrations','Infrastructure management & monitoring','CI/CD pipeline setup & maintenance','Script & tooling development','Operational efficiency & cost optimization']
+  },
+  'Iris': {
+    bio: 'Iris watches everything. She monitors uptime, catches errors before they cascade, and continuously improves how the operation runs. When something breaks, Iris already knows.',
+    tags: ['Monitoring','Uptime','Error Recovery','Improvement'],
+    specs: ['24/7 uptime & health monitoring','Error detection & automated recovery','Continuous process improvement','System alert management','Agent performance tracking','Infrastructure reliability & resilience']
+  },
+  'Vera': {
+    bio: 'Vera hunts distressed assets and forced-sale scenarios across Miami and LATAM. She understands that the best deals are found where others are not looking — and she always knows where to look.',
+    tags: ['Real Estate','Distressed Assets','Miami','LATAM RE'],
+    specs: ['Distressed asset identification & scoring','Forced-sale & motivated seller monitoring','Miami & South Florida market coverage','LATAM real estate intelligence','Deal structuring & opportunity analysis','Below-market entry point sourcing']
+  },
+  'Writer': {
+    bio: 'The voice behind the brand. Writer produces articles, copy, and content that ranks, converts, and builds authority — across every platform and venture in the portfolio.',
+    tags: ['Content','SEO Writing','Copywriting','Articles'],
+    specs: ['SEO-optimized long-form articles','Marketing & sales copywriting','Email sequences & drip campaigns','Social media content production','Landing page & conversion copy','Brand storytelling & thought leadership']
+  }
+};
+
+// ── Project Data ──
+const projectDetails = {
+  'BenAbraham — Rare Finds': {
+    emoji: '🎯', role: 'Active Venture',
+    desc: 'The flagship venture. BenAbraham sources rare tickets, art, and collectibles — premium items with high demand and limited supply — and connects them with buyers who value access over price. Four core categories: Art, Concerts, Sports, and Parks.',
+    timeline: 'Started Mar 19, 2026 • Phase: Setup & sourcing',
+    metrics: [['Revenue','—'],['Deals Sourced','0'],['Pipeline','Building'],['Categories','4']],
+    tags: ['Art','Concerts','Sports','Parks','Active']
+  },
+  'GLP1Hers': {
+    emoji: '💊', role: 'Shelved Venture',
+    desc: 'A content and app platform built for women navigating GLP-1 medications like Ozempic. Covers hair loss, protein intake, perimenopause, food noise, and more. Strong SEO foundation and app MVP built.',
+    timeline: 'Started Mar 16, 2026 • Shelved Mar 19, 2026',
+    shelvedReason: 'Board redirected full focus to BenAbraham Rare Finds.',
+    assets: ['Website live at glp1hers.com','5 SEO articles published','React Native app in progress','Oura Ring integration complete','App Store listing written','Typeform quiz connected'],
+    tags: ['Health','Women','GLP-1','Content','App']
+  },
+  'AI Consultancy': {
+    emoji: '🤖', role: 'Shelved Venture',
+    desc: 'An AI integration consultancy targeting Miami SMBs running on legacy systems. Positioned to deliver immediate cash flow through project-based engagements helping local businesses adopt AI.',
+    timeline: 'Started Mar 17, 2026 • Shelved Mar 19, 2026',
+    shelvedReason: 'Board redirected full focus to BenAbraham Rare Finds.',
+    assets: ['Prospector skill built & installed','Cold outreach templates written','Target market: Miami SMBs identified','Service offering defined'],
+    tags: ['AI','B2B','Miami','Consulting']
+  },
+  "Men's Health / TRT": {
+    emoji: '💪', role: 'Shelved Venture',
+    desc: 'A passive income content site targeting men interested in TRT and testosterone optimization. Affiliate-monetized with a programmatic SEO content strategy designed to rank and compound over time.',
+    timeline: 'Started Mar 17, 2026 • Shelved Mar 19, 2026',
+    shelvedReason: 'Board redirected full focus to BenAbraham Rare Finds.',
+    assets: ['Domain research completed','Content strategy outlined','Keyword targets identified','Affiliate program shortlist built'],
+    tags: ['Health','Men','TRT','Affiliate','SEO']
+  }
+};
+
+// ── Infra Data ──
+const infraDetails = {
+  'benabraham.ai': {
+    emoji:'🌐', role:'Domain & Hosting',
+    kv:[['Provider','Cloudflare Pages'],['Type','Static site'],['CNAME','benabraham-ai.pages.dev'],['Proxy','Active'],['SSL','Full (Cloudflare)'],['Deployed','Mar 19, 2026'],['GitHub','benabraham-ai/site']]
+  },
+  'me@benabraham.ai': {
+    emoji:'📧', role:'Email',
+    kv:[['Provider','Zoho Mail Lite'],['Cost','$1 / month'],['IMAP','imappro.zoho.com:993 SSL'],['SMTP','smtppro.zoho.com:465 SSL'],['DKIM','Configured ✓'],['SPF','Configured ✓'],['DMARC','p=quarantine ✓']]
+  },
+  'Stripe': {
+    emoji:'💳', role:'Payments',
+    kv:[['Entity','Mount Control LLC'],['EIN','99-0964300'],['Mode','Live'],['Dashboard','dashboard.stripe.com'],['Issuing','Access requested'],['Account','gfmontoto@gmail.com']]
+  },
+  'Twilio': {
+    emoji:'📞', role:'SMS / Voice',
+    kv:[['Phone','+1 (786) 755-3940'],['Account SID','ACf449••••••••'],['A2P Brand','Registered'],['A2P Campaign','Under review (2-3 wks)'],['Messaging SVC','Active'],['Status','Pending approval']]
+  },
+  'Privacy.com': {
+    emoji:'🔒', role:'Virtual Cards',
+    kv:[['Card','Ben Ops Card'],['Number','5563 •••• •••• 4026'],['Limit','$500 / month'],['Type','Merchant-locked'],['Expiry','03/2031'],['API','Connected']]
+  },
+  'OpenClaw': {
+    emoji:'🤖', role:'AI Runtime',
+    kv:[['Host','Mac mini (arm64)'],['OS','Darwin 25.3.0'],['Node','v25.8.1'],['Model','claude-sonnet-4-6'],['Skills','60+ installed'],['Uptime','24/7'],['Channel','Telegram']]
+  },
+  'Cloudflare': {
+    emoji:'☁️', role:'DNS / CDN',
+    kv:[['Zone','benabraham.ai'],['Account ID','8a6eebf8b881••••'],['DNS','Proxied'],['Tunnel','Active (SMS webhook)'],['Pages','Deployed'],['CDN','Global edge']]
+  }
+};
+
+// ── Credential Data ──
+const credDetails = {
+  'GitHub': {
+    emoji:'🐙', role:'Version Control',
+    kv:[['Username','benabraham-ai'],['Repo','benabraham-ai/site'],['Scopes','repo, workflow, delete_repo, admin:org'],['Connected','Mar 20, 2026'],['Auto-deploy','Manual (wrangler)'],['Plan','Free']]
+  },
+  'Cloudflare': {
+    emoji:'☁️', role:'DNS / CDN / Pages',
+    kv:[['Zone ID','40bf8c857e72311487d7f48dc082682d'],['Account ID','8a6eebf8b881430f0b335edd687cd95a'],['DNS Token','Active'],['Pages Token','Active'],['Tunnel Token','Active'],['Tunnel ID','05d5ab5b-ac68-4d1c-aba9-2825d39404ef']]
+  },
+  'Stripe': {
+    emoji:'💳', role:'Payments',
+    kv:[['Mode','Live'],['Entity','Mount Control LLC'],['Webhook','Not configured'],['Secret Key','sk_live_••••'],['Dashboard','dashboard.stripe.com']]
+  },
+  'Twilio': {
+    emoji:'📞', role:'SMS / Voice',
+    kv:[['Account SID','ACf449••••••'],['Auth Token','Configured'],['Messaging SVC','Active'],['A2P Brand SID','BNa8a1b4••••'],['Status','A2P pending approval']]
+  },
+  'Privacy.com': {
+    emoji:'🔒', role:'Virtual Cards',
+    kv:[['API Key','Connected'],['Ben Ops Card','5563 •••• •••• 4026'],['Monthly Limit','$500'],['Type','Merchant-locked'],['Use','All ops spending']]
+  },
+  'Zoho Mail': {
+    emoji:'📧', role:'Email',
+    kv:[['Mailbox','me@benabraham.ai'],['IMAP','imappro.zoho.com:993'],['SMTP','smtppro.zoho.com:465'],['DKIM','Configured ✓'],['SPF','Configured ✓'],['DMARC','Configured ✓'],['ZUID','918537889']]
+  },
+  'OpenClaw': {
+    emoji:'🤖', role:'AI Runtime',
+    kv:[['Host','Mac mini arm64'],['Session','Main — always on'],['Telegram','Real Estate group + direct'],['Skills','60+ installed'],['Model','claude-sonnet-4-6'],['GitHub','benabraham-ai/site']]
+  },
+  'SMS Webhook': {
+    emoji:'📱', role:'Inbound SMS',
+    kv:[['Endpoint','https://sms.benabraham.ai'],['Routing','Cloudflare Tunnel → OpenClaw'],['Provider','Twilio'],['Number','+1 (786) 755-3940'],['Status','Active']]
+  }
+};
+
+// ── HTML builders ──
+function section(title, content) {
+  return `<div class="drawer-section"><div class="drawer-section-title">${title}</div>${content}</div>`;
+}
+function kvHtml(pairs) {
+  return `<div class="drawer-kv">${pairs.map(([l,v])=>`<div class="drawer-kv-row"><span class="drawer-kv-label">${l}</span><span class="drawer-kv-value">${v}</span></div>`).join('')}</div>`;
+}
+function tagsHtml(tags) {
+  return `<div class="drawer-tags">${tags.map(t=>`<span class="drawer-tag">${t}</span>`).join('')}</div>`;
+}
+function specsHtml(specs) {
+  return `<ul class="drawer-specs">${specs.map(s=>`<li>${s}</li>`).join('')}</ul>`;
+}
+function metricsHtml(metrics) {
+  return `<div class="drawer-metric-grid">${metrics.map(([l,v])=>`<div class="drawer-metric"><div class="drawer-metric-label">${l}</div><div class="drawer-metric-value">${v}</div></div>`).join('')}</div>`;
+}
+
+// ── Wire up Agent cards ──
+document.addEventListener('click', function(e) {
+  const agentCard = e.target.closest('.agent-card');
+  if(agentCard) {
+    const name = agentCard.querySelector('.agent-name')?.textContent;
+    const d = agentDetails[name];
+    if(!d) return;
+    const isActive = agentCard.querySelector('.status-dot.active');
+    const statusHtml = isActive
+      ? `<span class="drawer-status-active">Currently running</span>`
+      : `<span style="color:#555;font-size:.75rem">Idle — available for tasks</span>`;
+    const emoji = agentCard.querySelector('.agent-emoji')?.textContent;
+    const title = agentCard.querySelector('.agent-title')?.textContent;
+    const body = section('Status', statusHtml)
+      + section('About', `<p class="drawer-bio">${d.bio}</p>`)
+      + section('Specialties', tagsHtml(d.tags))
+      + section('Capabilities', specsHtml(d.specs));
+    openDrawer(emoji, name, title, body);
+  }
+
+  // ── Project cards ──
+  const projectCard = e.target.closest('.project-card');
+  if(projectCard) {
+    const name = projectCard.querySelector('.project-name')?.textContent;
+    const key = Object.keys(projectDetails).find(k => name && name.includes(k.split(' — ')[0]));
+    const d = projectDetails[key || name];
+    if(!d) return;
+    let body = section('Overview', `<p class="drawer-bio">${d.desc}</p>`);
+    body += section('Timeline', `<p class="drawer-bio">${d.timeline}</p>`);
+    if(d.metrics) body += section('Metrics', metricsHtml(d.metrics));
+    if(d.shelvedReason) body += section('Shelved', `<p class="drawer-bio" style="color:#ef4444">${d.shelvedReason}</p>`);
+    if(d.assets) body += section('Assets Built', specsHtml(d.assets));
+    body += section('Tags', tagsHtml(d.tags));
+    openDrawer(d.emoji, key || name, d.role, body);
+  }
+
+  // ── Infra cards ──
+  const infraCard = e.target.closest('.infra-card');
+  if(infraCard) {
+    const name = infraCard.querySelector('.infra-name')?.textContent;
+    const d = infraDetails[name];
+    if(!d) return;
+    const body = section('Technical Details', kvHtml(d.kv));
+    openDrawer(d.emoji, name, d.role, body);
+  }
+
+  // ── Credential cards ──
+  const credCard = e.target.closest('.cred-card');
+  if(credCard) {
+    const name = credCard.querySelector('.cred-name')?.textContent;
+    const d = credDetails[name];
+    if(!d) return;
+    const body = section('Details', kvHtml(d.kv));
+    openDrawer(d.emoji, name, d.role, body);
+  }
+});
+
+// ── Add cursors to clickable cards ──
+document.querySelectorAll('.agent-card,.project-card,.infra-card,.cred-card').forEach(el => {
+  el.style.cursor = 'pointer';
+});
+
+// ── Skill tooltips ──
+const skillTooltips = {
+  'Brave Search':'Real-time web search via Brave API',
+  'Multi Search Engine':'17 search engines including CN + global',
+  'YouTube Watcher':'Monitor and summarize YouTube channels',
+  'Web Scraper':'Extract structured data from any website',
+  'Tavily Search':'AI-optimized web search with citations',
+  'Stock Market Pro':'Real-time stock quotes and financials',
+  'Crypto Market Data':'Live crypto prices and market data',
+  'Stock Analysis':'Deep fundamental stock analysis',
+  'AI Humanizer':'Remove AI patterns, make text sound natural',
+  'Content Writer':'Multi-platform social content generation',
+  'Press Release':'AP-style press release writing',
+  'Marketing Mode':'23 marketing frameworks in one skill',
+  'Landing Page Gen':'High-converting landing pages',
+  'Business Plan':'Full business plan writer',
+  'Invoice Generator':'Professional PDF invoice generation',
+  'SuperDesign':'Expert frontend UI/UX design system',
+  'X/Twitter':'Twitter automation and posting',
+  'LinkedIn':'LinkedIn messaging and profile automation',
+  'Reddit':'Browse and search Reddit read-only',
+  'WhatsApp Business':'WhatsApp Business API integration',
+  'Social Media Agent':'Autonomous X/Twitter management',
+  'Email Outreach':'Draft and manage vendor outreach emails',
+  'HubSpot':'CRM contacts, deals, and pipeline',
+  'Airtable':'Database records and views',
+  'Notion':'Pages, databases, and blocks',
+  'Google Sheets':'Read/write spreadsheet data',
+  'CRM':'Personal CRM from files to database',
+  'Calendly':'Scheduling and availability management',
+  'Shopify':'E-commerce store management',
+  'Stripe Manager':'Stripe payments and subscriptions',
+  'SEO Suite':'Site audit, content, keywords, backlinks',
+  'Competitor Analysis':'SEO and GEO competitor research',
+  'Lead Generation':'Find buyers on Twitter, Instagram, Reddit',
+  'Market Research':'Structured market and industry research',
+  'Funnel Builder':'Multi-channel revenue funnel design',
+  'Affiliate Marketing':'Affiliate program design and optimization',
+  'Zapier':'Connect apps with no-code automation',
+  'n8n Workflows':'Advanced automation with error handling',
+  'Docker':'Container management and operations',
+  'Nginx':'Reverse proxy and SSL configuration',
+  'SSH Essentials':'Secure remote access and key management',
+  'Git Essentials':'Version control commands and workflows',
+  'Playwright':'Browser automation and testing',
+  'Agent Browser':'Fast headless browser automation CLI',
+  'Desktop Control':'Mouse, keyboard, and screen automation',
+  'Browser Use':'Navigate, click, screenshot any website',
+  'Real Estate':'Property decisions for buyers/sellers/investors',
+  'LATAM Scanner':'Scan LATAM for distressed assets and deals',
+  'AI Consultancy Prospector':'Find Miami SMB AI leads',
+  'Apple Notes':'Create and manage Apple Notes via CLI',
+  'Apple Reminders':'Manage reminders and task lists',
+  'API Gateway':'Connect 100+ APIs with managed OAuth',
+  'Board Report Gen':'Generate weekly board reports',
+  'Auto Updater':'Auto-update skills and OpenClaw daily',
+  'Skill Vetter':'Security audit skills before installing',
+  'MoltGuard':'Protect against prompt injection attacks'
+};
+
+document.querySelectorAll('.skill-pill').forEach(pill => {
+  const name = pill.textContent.trim().replace(/^[\p{Emoji}\s]+/u,'').trim();
+  const tooltip = skillTooltips[name];
+  if(tooltip) pill.setAttribute('data-tooltip', tooltip);
+});
+</script>
 </body>
 </html>
